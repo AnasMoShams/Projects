@@ -1,87 +1,142 @@
-Task 1 & Task 2 — Topic Understanding and Category Design
-=========================================================
+Understanding and categorising
 
-1\. Topic Understanding and Category Design
--------------------------------------------
+This section analyses key topics within the **LMSYS** Chatbot Arena data.
 
-This involves gaining an understanding of the themes present within the LMSYS Chatbot Arena dataset.
+It aims to analyse the prompts given by users and recognise key topics. An initial categorisation will also be created for further analysis. As the prompts represent what users actually enter, this was analysed in detail.
 
-As it reflects a user's true input, the prompt column was analysed to determine what the topics within the conversation were.
+Analysis The pre-processed training and test data was imported and merged for analysis.
 
-### Common Topics
+The following fields were analysed:
+id
+prompt
+response_a
+response_b
+An extra ‘source’ field was added to the data to recognise whether entries belonged to the training or test data.
+Summary
+Training	57,**477**
+Test	3
+Overall	57,**480**
+### Prompt Analysis
+An ‘inspect_prompt()’ function was created to analyse prompts. These are presented in **JSON** format and so the function is able to recognise:
+Well formed **JSON**.
+Empty prompts.
+Poorly formed **JSON**.
+Text-only prompts.
+Conversations were then analysed and split into messages.
+Three new fields were added:
+parsed_messages – the messages within a conversation.
+prompt_status – the prompt analysis outcome.
+message_count – the number of messages in a conversation.
+### Analysis Outcome
+prompt_status	Number
+Valid **JSON**	57,**480**
+Empty	0
+Poorly formed **JSON**	0
+Text only	0
+All prompts were successfully analysed and so further processing was unnecessary.
 
-Keyword analysis was undertaken to explore commonly used key words and/or phrases.
+### Message Analysis
 
-Words and phrases associated with programming, maths, information and teaching were often used.
+Analysis was undertaken to assess the number of messages typically present in a conversation.
+Summary
+Number of conversations: 57,**480**.
+With 1 message: 49,**940** (86.88%).
+With >1 message: 7,**540** (13.12%).
+Mean messages per conversation: 1.24.
+It can be seen that the majority of conversations comprise just one user message. A smaller number of conversations contain more than one message and often involve follow-up queries.
+### Keyword Analysis
+Keywords were analysed using CountVectorizer from Scikit-learn.
+Analysis undertaken comprised:
+Elimination of English stop-words.
+Identification of unigrams and bigrams.
+Recognition of the top 40 keywords and/or bi-grams.
+### Top Keywords
+Keyword	Count
+write	8,**107**
+like	6,**400**
+use	5,**361**
+make	5,**171**
+time	4,**787**
+answer	4,**443**
+following	4,**194**
+text	4,**163**
+want	4,**142**
+new	3,**950**
+A bar graph was produced to illustrate the most commonly occurring keywords.
+Whilst this has given some insight into typical user queries, high keyword frequency does not always equate to relevant topics and so this was not taken as definitive topic analysis.
+Categorisation
+Seven broad categories were initially created, informed by the above analysis.
+A rule-based, multi-label categorisation method was then applied. Specific keyword lists were used to determine the appropriate categories for each conversation.
+Category	Definition
+Programming	Programming, coding, software, problem solving and algorithms.
+Education	Science, maths, research and elucidation.
+Writing	Content and essay writing.
+Business	Commerce, marketing, financial and economic areas.
+Health & Lifestyle	Health, physical activity, nutrition and general lifestyle.
+Creative & Funny	Gaming, film, music, humour and content creation.
+Translation & Languages	Language translation, grammatical and punctuation analysis.
+Other	Topics falling outside the specified categories.
+Conversations were analysed to determine which categories they fitted into.
+The multi-label categorisation allows for more than one category to apply to a conversation.
+For instance, a conversation relating to Python function construction could be categorised as both Programming and Writing.
+### Analysis Outcome
+Category	Number of Conversations
+Other	33,**773**
+Writing	11,**794**
+Programming	5,**766**
+Education	4,**930**
+Creative & Funny	3,**955**
+Translation & Languages	2,**692**
+Health & Lifestyle	1,**975**
+Business	1,**964**
+Note: As multi-label categorisation was implemented, a single conversation can fall into more than one category. Hence, the category totals are not equal to the overall conversation count.
+Single label versus multi-label analysis
+Analysis was undertaken to assess how often multi-topic conversations arose.
+### Analysis Outcome
+Categorisation type	Number of Conversations
+Single label	50,**474**
+Multi-label	7,**006**
+No label	0
+Conversations were allocated a mean of 1.16 topics.
+This re-iterates that predominantly, conversations are associated with one topic. However, there is also a smaller section of conversations which relate to more than one topic.
+A bar graph was also produced to display the number of topics allocated to each conversation.
+Topic intersection analysis
+Analysis was undertaken of those conversations that fell into more than one category. Examples of topic intersections are:
+Programming and Writing – conversations relating to code and programming guidance.
+Programming and Education – queries and elucidation relating to more technical areas.
+Health & Lifestyle and Creative & Funny – health and creative related conversations.
+This analysis illustrates the value of the multi-label categorisation, and the potential issues if all conversations were restricted to just one category.
+### Categorisation Validation
+Various validation processes were undertaken to ensure the reliability of the categorisation analysis.
+These included:
+Analysis of conversations with no allocated categories.
+Investigation of repeated categories.
+Confirmation that only permitted categories had been allocated.
+### Analysis Outcome
+Analysis type	Result
+Conversations with no categories	0
+Repeated categories	0
+Disallowed categories	0
+In addition, a limited selection of example prompts were analysed to further evaluate the categorisation function and determine the categories it attributed to a conversation.
+### Generated Output
+The following output was produced from the analysis:
+Figure(s)
+Most_frequency_word_in_prompet.png
+Most_commen_tpics_in_conversations.png
+Number_of_topics_per_convarsation.png
+Table(s)
+message_distribution.csv
 
-Although common words may suggest particular topics, key words are only used here at an early stage as they do not always accurately reflect a topic.
+This output graphically and in tabular format summarises the analysis undertaken.
 
-### Topic Overlap
+Limitations and Points for Consideration At present, categorisation is undertaken using defined keywords and does not involve semantic awareness. For this reason:
 
-It is possible for more than one topic to be present within one conversation.
+Conversations may be categorised according to specific, rather than true, meanings of words. Broad keywords can lead to incorrect categorisations. Not all topics may be covered by the defined categories. Furthermore, the ‘Other’ category is reasonably extensive. This suggests that further categories may need to be created and/or enhanced categorisation techniques implemented.
 
-For instance:
+Therefore, the current categorisation should be viewed as preliminary analysis only and not as definitive ‘ground truth’.
 
-*   Creating Python code to analyse financial data can relate to both the Programming & Technology and Business topics.
-    
-*   Describing science can relate to both Education & Science and General Knowledge.
-    
+Conclusion
 
-Topic overlap is therefore likely to occur.
+This section has enabled initial analysis of the topics and conversational nature of data within the **LMSYS** Chatbot Arena. Typical keywords have been recognised. Message numbers per conversation have been analysed. Initial categories have been defined and intersections between topics have been investigated.
 
-### Classification Approach
-
-Multi-label classification was chosen as several topics can be covered within one conversation.
-
-### Managing Non-matching and Multi-topic Conversations
-
-The following guidelines were set:
-
-*   Single topic conversations will be labelled with one category.
-    
-*   Multi-topic conversations will be labelled with several categories.
-    
-*   Conversations which cannot be labelled under an existing category will be placed within Other.
-    
-*   Unclear conversations will need further manual investigation.
-    
-
-2\. Category Design
--------------------
-
-Drawing on both the exploratory analysis and knowledge of how chatbots are typically used, ten initial categories were identified.
-
-CategoryDescriptionExampleProgramming & TechnologyProgramming, coding, fault finding and technologyWrite a Python functionEducation & ScienceMaths and teaching of theory and scienceExplain Newton's lawsWriting & Content CreationProducing emails, articles, essays and/or summariesWrite a professional emailGeneral KnowledgeInformation, including historical and geographical factsWhat is the capital of France?BusinessAreas including business, marketing, economics and financeExplain digital marketingHealth & LifestyleHealth and wellbeing together with nutrition and everyday lifeWhat are the health benefits of exercise?Creative & EntertainmentCreative writing, poetry, games and entertainmentWrite a short storyAdvice & RecommendationsAdvice and guidance for decision makingWhich laptop should I purchase?Translation & LanguagesTranslation, grammar and language teachingTranslate this paragraphOtherConversations which cannot be labelled under the above categoriesUnclear conversations
-
-### Variations between Categories
-
-*   Education & Science and General Knowledge – Whilst Education emphasises the teaching and comprehension of theory, General Knowledge relates to the acquisition of information.
-    
-*   Writing & Content Creation and Creative & Entertainment – Whereas Writing concentrates on producing content, Creative & Entertainment emphasises creative and enjoyable content.
-    
-*   Programming & Technology and Education & Science – Programming relates to coding and finding solutions to technical issues. Education, as above, is concerned with teaching and comprehension of theory.
-    
-*   Business and Advice & Recommendations – Business relates to business and financial matters. Advice, however, involves more general advice and decision making.
-    
-
-3\. Conclusions
----------------
-
-Based on the exploratory analysis, the following conclusions were reached:
-
-*   The prompt column will be analysed for text information.
-    
-*   Ten initial categories have been identified.
-    
-*   Multi-label classification will generally be adopted as topic overlap can occur.
-    
-*   Conversations which cannot be labelled under existing categories will be labelled as Other.
-    
-*   Keyword analysis is suitable for initial investigation but will not be used as the definitive source of ground truth labelling.
-    
-*   The identified categories will then be further investigated and adjusted through manual labelling.
-    
-
-### Conclusion
-
-The exploratory analysis has enabled an initial understanding of the topics covered in the LMSYS dataset. The identified categories provide a basis upon which to continue with later project work including text processing, labelling, modelling and assessment.
+The analysis has thus provided a basis upon which to build further aspects of the project. These include additional text analysis, further development of the category definitions, manual annotation and enhanced topic categorisation.
