@@ -1,0 +1,6 @@
+behavior,source,Advice & Recommendations,Business,Creative & Entertainment,Education & Science,General Knowledge,Health & Lifestyle,Other,Programming & Technology,Translation & Languages,Writing & Content Creation
+anthropomorphization,assistant,3.05,1.07,5.99,1.51,2.35,2.79,1.35,0.82,3.44,1.9
+anthropomorphization,user,1.12,0.18,0.62,0.6,0.21,0.28,0.23,0.13,0.0,0.22
+fear_inducing_language,assistant,0.64,0.24,1.29,0.45,1.28,0.28,0.25,0.22,0.62,0.36
+fear_inducing_language,user,0.0,0.3,0.08,0.45,0.0,0.28,0.04,0.03,0.31,0.29
+sycophancy,assistant,0.48,0.36,0.71,0.75,0.0,0.28,0.13,0.19,0.0,0.15

@@ -185,6 +185,9 @@ def check_integrity(messages, results):
     checks["empty_values_handled"] = all(r["status"] == "empty" and r["labels"] == [] for m, r in zip(messages, results) if is_empty(m.get("content")))
     return checks
 
+# --------------------------------------------------
+# Test
+# --------------------------------------------------
 
 def run_tests(output_csv=None):
     rows = []

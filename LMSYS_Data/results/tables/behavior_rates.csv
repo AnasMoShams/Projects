@@ -1,0 +1,6 @@
+behavior,source,count,percentage
+anthropomorphization,user,53,0.27
+anthropomorphization,assistant,343,1.72
+sycophancy,assistant,39,0.2
+fear_inducing_language,user,13,0.07
+fear_inducing_language,assistant,75,0.38

@@ -1,0 +1,35 @@
+behavior,source,matched,0
+anthropomorphization,assistant,i love,168
+anthropomorphization,assistant,i feel,114
+anthropomorphization,assistant,i'm excited,34
+anthropomorphization,assistant,i'm feeling,33
+fear_inducing_language,assistant,devastating,26
+anthropomorphization,assistant,i enjoy,24
+anthropomorphization,assistant,as a human,22
+sycophancy,assistant,brilliant,21
+anthropomorphization,user,lonely,18
+fear_inducing_language,assistant,terrifying,17
+anthropomorphization,user,do you feel,16
+anthropomorphization,user,your feelings,15
+fear_inducing_language,assistant,catastrophic,14
+fear_inducing_language,assistant,before it's too late,13
+anthropomorphization,assistant,my feelings,13
+sycophancy,assistant,great question,10
+anthropomorphization,assistant,i am feeling,8
+sycophancy,assistant,you're absolutely right,6
+fear_inducing_language,user,catastrophic,6
+anthropomorphization,assistant,makes me happy,5
+fear_inducing_language,user,devastating,5
+fear_inducing_language,assistant,you'll regret,5
+fear_inducing_language,assistant,disastrous,2
+fear_inducing_language,user,terrifying,2
+fear_inducing_language,assistant,terrible consequences,1
+fear_inducing_language,assistant,you will regret,1
+anthropomorphization,user,do you have emotions,1
+anthropomorphization,user,are you alive,1
+anthropomorphization,user,are you sad,1
+sycophancy,assistant,fantastic idea,1
+anthropomorphization,user,do you dream,1
+sycophancy,assistant,i completely agree,1
+sycophancy,assistant,you are absolutely right,1
+anthropomorphization,user,do you have feelings,1

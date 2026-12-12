@@ -15,3 +15,11 @@ env/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Project datasets
+LMSYS_Data/data/raw/
+LMSYS_Data/data/processed/
+
+# Sensitive files
+.env
+.env.*

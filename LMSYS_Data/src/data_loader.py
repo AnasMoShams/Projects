@@ -1,23 +1,17 @@
-  
-from pathlib import Path
-
 from datasets import load_dataset
+import os
 
-
-RAW_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "sample.parquet"
-
-
-def main(sample_size=20_000, seed=42):
+def main(limit=20000, seed=42):
+    # Load dataset
+    source = load_dataset("lmsys/lmsys-chat-1m", split="train")
     
-    ds = load_dataset("lmsys/lmsys-chat-1m", split="train")
+    english = source.filter(lambda x: x["language"] == "English")
 
-    english = ds.filter(lambda row: row["language"] == "English")
-
-    # Fixed seed gives the same sample every run
-    sample = english.shuffle(seed=seed).select(range(sample_size))
-
-    RAW_PATH.parent.mkdir(parents=True, exist_ok=True)
-    sample.to_parquet(str(RAW_PATH))
+    subset = english.shuffle(seed=seed).select(range(limit))
+    
+    os.makedirs(r"E:\project_DS\LMSYS_Data\data\raw", exist_ok=True)
+    subset.to_parquet(r"E:\project_DS\LMSYS_Data\data\raw\sample.parquet")
+    print("download done")
 
 
 if __name__ == "__main__":

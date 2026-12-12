@@ -1,45 +1,48 @@
 from pathlib import Path
 import pandas as pd
 
+base_dir = Path(__file__).resolve().parents[1]
+src_file = base_dir / "data" / "raw" / "sample.parquet"
+dest_file = base_dir / "data" / "processed" / "clean.parquet"
 
-root = Path(__file__).resolve().parents[1]
-raw_path = root / "data" / "raw" / "sample.parquet"
-clean_path = root / "data" / "processed" / "clean.parquet"
+def extract_text(messages, who):
+    # Pull out all messages from the specified role
+    chunks = []
+    for msg in messages:
+        content = msg.get("content")
+        if content and msg.get("role") == who:
+            chunks.append(content.strip())
+    return " ".join(chunks)
 
-
-def join_turns(conversation, role):
-
-    texts = [(turn["content"] or "").strip() for turn in conversation if turn["role"] == role]
-    return "\n".join(text for text in texts if text)
-
-
-def clean_data(df):
-
-    df = df.drop_duplicates(subset="conversation_id").copy()
-
-    df["user_text"] = df["conversation"].apply(join_turns, role="user")
-    df["assistant_text"] = df["conversation"].apply(join_turns, role="assistant")
-
-    df = df[(df["user_text"] != "") & (df["assistant_text"] != "")]
-
-    df["is_repeated_prompt"] = df["user_text"].duplicated(keep=False)
-
-    return df.reset_index(drop=True)
-
+def clean_data(table):
+    # Remove exact duplicates first
+    table = table.drop_duplicates(subset="conversation_id").copy()
+    
+    # Split conversation into user/bot parts
+    table["user_msg"] = table["conversation"].apply(lambda c: extract_text(c, "user"))
+    table["bot_msg"] = table["conversation"].apply(lambda c: extract_text(c, "assistant"))
+    
+    # Filter out empty interactions
+    table = table[(table["user_msg"] != "") & (table["bot_msg"] != "")]
+    
+    # Flag repeated user prompts (allows multi-turn with same prompt)
+    table["dup_flag"] = table["user_msg"].duplicated(keep=False)
+    
+    return table.reset_index(drop=True)
 
 def main():
-    raw = pd.read_parquet(raw_path)
-    clean = clean_data(raw)
-
-    # These numbers go into the Data section of the report
-    print("Raw rows:", len(raw))
-    print("Clean rows:", len(clean))
-    print("Removed:", len(raw) - len(clean))
-    print("Repeated prompts:", clean["is_repeated_prompt"].sum())
-
-    clean_path.parent.mkdir(parents=True, exist_ok=True)
-    clean.to_parquet(clean_path, index=False)
-
+    raw_table = pd.read_parquet(src_file)
+    clean_table = clean_data(raw_table)
+    
+    # Stats
+    print(f"Raw rows: {len(raw_table)}")
+    print(f"Clean rows: {len(clean_table)}")
+    print(f"Removed: {len(raw_table) - len(clean_table)}")
+    print(f"Repeated prompts: {clean_table['dup_flag'].sum()}")
+    
+    # Write output
+    dest_file.parent.mkdir(parents=True, exist_ok=True)
+    clean_table.to_parquet(dest_file, index=False)
 
 if __name__ == "__main__":
     main()
