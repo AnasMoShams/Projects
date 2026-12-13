@@ -1,0 +1,11 @@
+topic,support,precision,recall,f1
+Programming & Technology,34,0.389,0.412,0.4
+Education & Science,14,0.214,0.429,0.286
+Writing & Content Creation,21,0.297,0.524,0.379
+General Knowledge,21,0.5,0.619,0.553
+Business,13,0.294,0.769,0.426
+Health & Lifestyle,2,0.059,0.5,0.105
+Creative & Entertainment,20,0.372,0.8,0.508
+Advice & Recommendations,7,0.16,0.571,0.25
+Translation & Languages,3,0.056,0.667,0.103
+Other,15,0.533,0.533,0.533
