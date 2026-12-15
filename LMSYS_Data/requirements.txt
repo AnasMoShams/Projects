@@ -1,0 +1,20 @@
+# Tested with Python 3.13 on Windows
+# Hugging Face dataset loading and Parquet storage
+datasets==5.2.0
+pyarrow==26.0.1
+
+# Data processing and machine learning
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+
+# Semantic embeddings
+sentence-transformers==6.3.0
+torch==2.15.0
+
+# Visualization
+matplotlib==3.11.2
+
+# Jupyter Notebook
+notebook==7.7.0
+ipykernel==7.4.0

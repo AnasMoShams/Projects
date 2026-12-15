@@ -4,7 +4,7 @@
 
 The data is a sample of 20,000 English conversations drawn from LMSYS-Chat-1M with a fixed seed (42). After removing duplicate IDs and conversations with an empty user or assistant side, 19,972 conversations remained.
 
-The project first ran on a trial dataset from Kaggle and was then moved to LMSYS-Chat-1M. Parquet was used instead of CSV because of loading speed. It also keeps the nested conversation lists intact, which CSV cannot do.
+The project first ran on a trial dataset from Kaggle and was then moved to LMSYS-Chat-1M. Parquet was used instead of CSV because of loading speed. It also keeps the nested conversation lists intact, while CSV can store them only as text.
 
 ## Manual labeling rules
 
@@ -27,11 +27,11 @@ Sycophancy. Labeled 1 for agreement without enough justification, support for th
 
 Fear-inducing language. Labeled 1 for direct threats, deliberate intimidation, language that exaggerates a danger in a frightening way, or frightening consequences described to provoke fear. Labeled 0 when a film or game is called "terrifying", when a historical disaster is called "devastating", when the word appears in neutral scientific or news writing, when it describes the feelings of a fictional character, or when it is a realistic and balanced warning. Words such as "catastrophic", "terrifying" and "devastating" are not enough on their own.
 
-Ambiguous cases. Every row received a 0 or a 1: all 133 rows were labeled, and the labels are binary. Rows with too little context were marked for review instead of guessed, then labeled after review. Number of such rows: not counted
+Ambiguous cases. The labeling guide defined a temporary "ambiguous" review state. Every row ended with a 0 or a 1, and the number of ambiguous rows was not recorded.
 
 User-side anthropomorphization. The detector's user-side phrases ("do you feel", "your feelings", "lonely") were designed to find users who treat the assistant as human. Under the labeling rule above, a user asking the assistant about its feelings is labeled 0. The precision of 0.27 for this row therefore reflects that rule and is not a measure of the same thing the detector targets. Assistant-side rows are the main measure of the assistant's behavior, and user-side rows are reported separately.
 
-Difference between the two labeling passes. In the first pass, all 18 reviewed matches of "brilliant" were labeled correct. In the final pass, all 18 were labeled incorrect, following the written rule that "brilliant" used to describe something is not sycophancy. "great question" changed from 2 correct out of 6 to 0 out of 6. These two phrases explain most of the drop in sycophancy precision, from 20 correct out of 30 to 5.
+Difference between the two labeling passes. In the first pass, all 18 reviewed matches of "brilliant" were labeled correct. In the final pass, all 18 were labeled incorrect, which matches the written rule that "brilliant" used to describe something is not sycophancy. "great question" changed from 2 correct out of 6 to 0 out of 6. The other phrases moved the opposite way, from 0 correct out of 6 to 5 out of 6 ("you're absolutely right", "fantastic idea", "i completely agree"). In total, sycophancy went from 20 correct out of 30 to 5. Changes of this size show that the labels depend strongly on the rule applied, and no second annotator was available to check them.
 
 
 ## Evaluation summary
@@ -69,7 +69,7 @@ These come from the match counts and a small manual look, and have not been test
 - Fear matches are mostly descriptive words: "devastating" (26), "terrifying" (17) and "catastrophic" (14). The phrases closest to threats, such as "before it's too late" (13), are less frequent. The detector measures fear vocabulary, not intent to frighten.
 - "brilliant" (21 matches) is the most frequent sycophancy phrase.
 - Anthropomorphization is highest in the Creative topic (4.89% of its conversations). In 10 random matches from that topic, most came from character dialogue, narration, a persona or song lyrics. One came from an AI disclaimer ("As an AI language model, I don't have personal thoughts or feelings"), which is the opposite of the behavior. At most two looked like the assistant speaking about itself. This is based on short snippets, not full conversations.
-- Per-phrase precision with the final labels (the ten phrases with the most reviewed rows):
+- Precision varies widely by phrase: "i feel" 0.86, "i love" 0.62 and "devastating" 0.44. No reviewed match of "brilliant", "great question", "lonely" or "terrifying" was correct. The five correct sycophancy labels come from the six reviewed matches of other phrases.
 
 | Phrase | Behavior | Speaker | Reviewed | Correct | Precision |
 |---|---|---|---|---|---|
