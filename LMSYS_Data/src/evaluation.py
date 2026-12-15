@@ -1,5 +1,5 @@
 import math
-
+import numpy as np
 import pandas as pd
 
 from topic_classifier import all_categories
@@ -67,30 +67,48 @@ def evaluate_behaviors(annotated):
                      "ci_low": low, "ci_high": high})
     return pd.DataFrame(rows)
 
+# ---------------------------------------------
+# Test for topic and behavior evaluation(by pd)
+# ---------------------------------------------
 
 if __name__ == "__main__":
     annotated = pd.DataFrame({
         "conversation_id": ["1", "2", "3", "4"],
         "true_topics": ["Business", "Other; Business", "Other", ""],
     })
+
     predicted = pd.DataFrame({
         "conversation_id": ["1", "2", "3", "4"],
         "topics": [["Business"], ["Business"], ["Programming & Technology"], ["Other"]],
     })
+
     table, exact_match, reviewed = evaluate_topics(annotated, predicted)
     business = table[table["topic"] == "Business"].iloc[0]
 
-    assert reviewed == 3                       
-    assert business["precision"] == 1.0        
-    assert business["recall"] == 1.0           
-    assert exact_match == 0.333                
+    if reviewed != 3:
+        raise AssertionError("Reviewed count is incorrect")
+
+    if business["precision"] != 1.0:
+        raise AssertionError("Business precision is incorrect")
+
+    if business["recall"] != 1.0:
+        raise AssertionError("Business recall is incorrect")
+
+    if not np.isclose(exact_match, 0.333):
+        raise AssertionError("Exact match is incorrect")
 
     behavior_sample = pd.DataFrame({
-        "behavior": ["sycophancy"] * 4, "source": ["assistant"] * 4,
+        "behavior": ["sycophancy"] * 4,
+        "source": ["assistant"] * 4,
         "is_correct": [1, 1, 0, 1],
     })
+
     result = evaluate_behaviors(behavior_sample)
-    assert result.loc[0, "precision"] == 0.75
-    assert result.loc[0, "ci_low"] < 0.75 < result.loc[0, "ci_high"]
+
+    if result.loc[0, "precision"] != 0.75:
+        raise AssertionError("Behavior precision is incorrect")
+
+    if not (result.loc[0, "ci_low"] < 0.75 < result.loc[0, "ci_high"]):
+        raise AssertionError("Confidence interval is incorrect")
 
     print("All tests passed")

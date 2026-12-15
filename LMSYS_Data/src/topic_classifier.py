@@ -2,8 +2,7 @@ import re
 
 import pandas as pd
 
-# Each keyword is a small regex. Generic words (language, function, explain,
-# learning) were removed because they caused wrong labels
+# Each keyword is a small regex. Generic words (language, function, explain, learning) were removed because they caused wrong labels
 topic_categories = {
     "Programming & Technology": [
         "python", "programming", "coding", "code", "software", "javascript",
@@ -47,8 +46,7 @@ topic_categories = {
 
 all_categories = list(topic_categories) + ["Other"]
 
-# Compile once: much faster than rebuilding the patterns for every conversation.
-# "s?" also catches plurals (poems, recommendations)
+# Compile patterns once for better performace
 PATTERNS = {
     category: re.compile(r"\b(?:" + "|".join(words) + r")s?\b")
     for category, words in topic_categories.items()
@@ -61,10 +59,9 @@ def normalize_text(text):
     text = re.sub(r"[^a-z0-9]+", " ", text.lower())
     return text.strip()
 
-
+# get all matching topics or "Other" 
 def classify_topic(text):
     text = normalize_text(text)
-    # A conversation can belong to more than one topic
     topics = [category for category, pattern in PATTERNS.items() if pattern.search(text)]
     return topics or ["Other"]
 
@@ -81,7 +78,6 @@ def classify_dataset(data, text_column="user_text"):
 
 
 def validate_dataset_integrity(original, classified):
-    # Classification must only add columns, never change the data
     return {
         "same_rows": len(original) == len(classified),
         "same_ids": original["conversation_id"].equals(classified["conversation_id"]),

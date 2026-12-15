@@ -1,1 +1,6 @@
-
+behavior,source,reviewed,correct,precision,ci_low,ci_high
+anthropomorphization,assistant,30,19,0.633,0.455,0.781
+anthropomorphization,user,30,8,0.267,0.142,0.444
+fear_inducing_language,assistant,30,10,0.333,0.192,0.512
+fear_inducing_language,user,13,0,0.0,0.0,0.228
+sycophancy,assistant,30,5,0.167,0.073,0.336

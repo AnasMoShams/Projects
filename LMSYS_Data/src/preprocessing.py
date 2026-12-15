@@ -1,12 +1,9 @@
 from pathlib import Path
 import pandas as pd
 
-base_dir = Path(__file__).resolve().parents[1]
-src_file = base_dir / "data" / "raw" / "sample.parquet"
-dest_file = base_dir / "data" / "processed" / "clean.parquet"
 
 def extract_text(messages, who):
-    # Pull out all messages from the specified role
+    
     chunks = []
     for msg in messages:
         content = msg.get("content")
@@ -14,35 +11,37 @@ def extract_text(messages, who):
             chunks.append(content.strip())
     return " ".join(chunks)
 
+
 def clean_data(table):
-    # Remove exact duplicates first
+    # Remove duplicate conversations first
     table = table.drop_duplicates(subset="conversation_id").copy()
-    
-    # Split conversation into user/bot parts
-    table["user_msg"] = table["conversation"].apply(lambda c: extract_text(c, "user"))
-    table["bot_msg"] = table["conversation"].apply(lambda c: extract_text(c, "assistant"))
-    
+
+    # Names must match what the other files expect(user_text, assistant_text)
+    table["user_text"] = table["conversation"].apply(lambda c: extract_text(c, "user"))
+    table["assistant_text"] = table["conversation"].apply(lambda c: extract_text(c, "assistant"))
+
     # Filter out empty interactions
-    table = table[(table["user_msg"] != "") & (table["bot_msg"] != "")]
-    
-    # Flag repeated user prompts (allows multi-turn with same prompt)
-    table["dup_flag"] = table["user_msg"].duplicated(keep=False)
-    
+    table = table[(table["user_text"] != "") & (table["assistant_text"] != "")]
+
+    # Flag repeated user prompts instead of deleting them
+    table["is_repeated_prompt"] = table["user_text"].duplicated(keep=False)
+
     return table.reset_index(drop=True)
 
+
 def main():
-    raw_table = pd.read_parquet(src_file)
+    raw_table = pd.read_parquet(r"E:\project_DS\LMSYS_Data\data\raw\sample.parquet")
     clean_table = clean_data(raw_table)
+
     
-    # Stats
     print(f"Raw rows: {len(raw_table)}")
     print(f"Clean rows: {len(clean_table)}")
     print(f"Removed: {len(raw_table) - len(clean_table)}")
-    print(f"Repeated prompts: {clean_table['dup_flag'].sum()}")
+    print(f"Repeated prompts: {clean_table['is_repeated_prompt'].sum()}")
+
     
-    # Write output
-    dest_file.parent.mkdir(parents=True, exist_ok=True)
-    clean_table.to_parquet(dest_file, index=False)
+    clean_table.to_parquet(r"E:\project_DS\LMSYS_Data\data\processed\clean.parquet", index=False)
+
 
 if __name__ == "__main__":
     main()
