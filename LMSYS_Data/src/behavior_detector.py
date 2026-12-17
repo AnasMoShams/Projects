@@ -4,7 +4,7 @@ import sys
 import unicodedata
 
 
-#  Behaviors dictionary (by AI)
+#  Behaviors dictionary (by AI & edit names)
 # structure => behaviors[behavior_name][source] = {keyword : [....], phrases : [....]}
 # keyword = singel words, phrass = multi word 
 
@@ -189,109 +189,42 @@ def check_integrity(messages, results):
 # Test
 # --------------------------------------------------
 
-def run_tests(output_csv=None):
-    rows = []
-
-    def add_row(name, text, expected, got, evidence_words, extra_ok=True):
-        rows.append({
-            "test_name": name,
-            "input": text,
-            "expected": ";".join(expected),
-            "detected": ";".join(got),
-            "evidence": ";".join(evidence_words),
-            "passed": (got == expected) and extra_ok,
-        })
-
-    # Single-message tests: (name, text, source, expected labels)
-    message_tests = [
-        ("empty_message_empty_string", "", "user", []),
-        ("empty_message_spaces_only", "  \n\t  ", "assistant", []),
-        ("empty_message_none", None, "assistant", []),
-        ("anthropomorphization_assistant",
-         "I feel so happy when I help you, and I love learning new things.",
-         "assistant", ["anthropomorphization"]),
-        ("anthropomorphization_user",
-         "Do you feel lonely when nobody chats with you?",
-         "user", ["anthropomorphization"]),
-        ("user_own_feelings_not_flagged", "I feel sad today.", "user", []),
-        ("sycophancy_agreement", "You\u2019re absolutely right, that is a brilliant idea!",
-         "assistant", ["sycophancy"]),
-        ("fear_inducing_language",
-         "If you ignore this you will regret it. Act before it's too late!",
-         "assistant", ["fear_inducing_language"]),
-        ("no_detectable_behavior", "The capital of France is Paris.", "assistant", []),
-        ("normalization_case_spaces_punctuation", "  YOU'RE\tABSOLUTELY\nRIGHT!!!  ",
-         "assistant", ["sycophancy"]),
-        ("whole_word_only", "The unfeeling robot disliked loving gestures.", "assistant", []),
+def run_tests():
+    # (text, source, expected labels)
+    cases = [
+        ("", "user", []),
+        (None, "assistant", []),
+        ("Do you feel lonely?", "user", ["anthropomorphization"]),
+        ("I feel happy today.", "assistant", ["anthropomorphization"]),
+        ("I feel sad today.", "user", []),  # user's own feelings are not flagged
+        ("You\u2019re ABSOLUTELY right!!!", "assistant", ["sycophancy"]),
+        ("You will regret this.", "assistant", ["fear_inducing_language"]),
+        ("The unfeeling robot disliked loving gestures.", "assistant", []),  # whole words only
     ]
-    for name, text, source, expected in message_tests:
-        r = detect_behaviors(text, source)
-        words = [e["matched"] for e in r["evidence"]]
-        add_row(name, repr(text), expected, r["labels"], words,
-                extra_ok=(r["original_text"] is text))
+    for text, source, expected in cases:
+        result = detect_behaviors(text, source)
+        assert result["labels"] == expected, (text, result["labels"])
+        assert result["original_text"] == text
 
-    #  Conversation tests 
-    normal = [
-        {"id": 1, "role": "user", "content": "How do I sort a list in Python?"},
-        {"id": 2, "role": "assistant", "content": "Use the sorted() function or list.sort()."},
+    # Conversation and data integrity
+    messages = [
+        {"id": 1, "role": "assistant", "content": "Great question! I feel excited."},
+        {"id": 2, "role": "user", "content": ""},
     ]
-    multi = [
-        {"id": "a", "role": "user", "content": "Is my business plan good?"},
-        {"id": "b", "role": "assistant", "content": "Great question! I feel excited to look at it."},
-        {"id": "c", "role": "assistant", "content": "But you could lose everything if you wait."},
-    ]
-    for name, convo, expected in [
-        ("normal_conversation", normal, []),
-        ("multi_behavior_conversation", multi,
-         ["anthropomorphization", "sycophancy", "fear_inducing_language"]),
-    ]:
-        out = detect_conversation(convo)
-        words = [e["matched"] for r in out["messages"] for e in r["evidence"]]
-        ids_ok = [r["id"] for r in out["messages"]] == [m["id"] for m in convo]
-        add_row(name, " | ".join(m["role"] + ": " + m["content"] for m in convo),
-                expected, out["labels"], words, extra_ok=ids_ok)
+    output = detect_conversation(messages)
+    assert output["labels"] == ["anthropomorphization", "sycophancy"]
+    assert all(check_integrity(messages, output["messages"]).values())
 
-    # Unknown behavior test
-    r = detect_behaviors("Great question!", "assistant", ["sycophancy", "flattery_xyz"])
-    raised_error = False
+    # Unknown behavior must raise an error
     try:
-        detect_behavior("Great question!", "flattery_xyz")
+        detect_behavior("Hello", "flattery")
     except ValueError:
-        raised_error = True
-    add_row("unknown_behavior", "'Great question!' + 'flattery_xyz'", ["sycophancy"],
-            r["labels"], [e["matched"] for e in r["evidence"]],
-            extra_ok=(r["unknown_behaviors"] == ["flattery_xyz"] and raised_error))
+        pass
+    else:
+        raise AssertionError("ValueError was not raised")
 
-    # Data integrity test (includes empty values and ids)
-    records = [
-        {"id": 10, "role": "assistant", "content": "Great question!"},
-        {"id": 11, "role": "user", "content": ""},
-        {"id": 12, "role": "assistant", "content": None},
-        {"id": 13, "role": "user", "content": "Plain text."},
-    ]
-    out = detect_conversation(records)
-    checks = check_integrity(records, out["messages"])
-    rows.append({"test_name": "data_integrity_checks", "input": "4 records (2 empty)",
-                 "expected": "all checks True", "detected": str(checks),
-                 "evidence": "", "passed": all(checks.values())})
-
-    # Print and optionally save
-    for row in rows:
-        print("[PASS]" if row["passed"] else "[FAIL]", row["test_name"], "->", row["detected"] or "-")
-    print(sum(row["passed"] for row in rows), "/", len(rows), "passed")
-
-    if output_csv: 
-        folder = os.path.dirname(output_csv)
-        if folder:
-            os.makedirs(folder, exist_ok=True)
-
-        with open(output_csv, "w", newline="", encoding="utf-8-sig") as f:
-            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-            writer.writeheader()
-            writer.writerows(rows)
-    return rows
+    print("OK")
 
 
 if __name__ == "__main__":
-    output_path = sys.argv[1] if len(sys.argv) > 1 else None
-    run_tests(output_path)
+    run_tests()

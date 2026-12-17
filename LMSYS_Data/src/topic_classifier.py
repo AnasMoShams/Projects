@@ -3,44 +3,56 @@ import re
 import pandas as pd
 
 # Each keyword is a small regex. Generic words (language, function, explain, learning) were removed because they caused wrong labels
+# Match every entry with: re.search(rf"(?<!\w)(?:{entry})(?!\w)", text, re.IGNORECASE)
 topic_categories = {
     "Programming & Technology": [
-        "python", "programming", "coding", "code", "software", "javascript",
-        "java", "debug", "algorithm", "database", "api", "machine learning",
-        "artificial intelligence", "html", "css", "sql", "computer", "query",
+        "python", "programming", "coding", "code", "software",
+        "javascript", "java", "debug", "algorithm", "database",
+        "api", "machine learning", "artificial intelligence",
+        "html", "css", "sql", "computer", "query",
+        r"c\+\+",  # "+" is a special regex character, so escape it
     ],
     "Education & Science": [
-        "science", "math", "mathematics", "physics", "chemistry", "biology",
-        "research", "theory", "education", "experiment", "newton", "gravity",
+        "homework", "exam", "university", "physics", "chemistry",
+        "biology", "mathematics", "calculus", "theorem", "equation",
+        "scientific", "experiment", "photosynthesis", "thermodynamics",
     ],
     "Writing & Content Creation": [
-        # Also matches "write me a short email", not only "write an email"
-        r"write (?:me )?(?:a |an )?(?:\w+ )?(?:essay|email|article|report|summary|letter)",
-        "blog post", "rewrite", "paraphrase", "summarize", "proofread",
+        "essay", "article", "blog post", "cover letter", "proofread",
+        "paraphrase", "rewrite", "grammar", "paragraph", "headline",
+        "press release", "product description",
+        r"summari[sz]e",  # American and British spelling
     ],
     "General Knowledge": [
-        "history", "geography", "capital of", "general knowledge", "who invented",
-        "when did", "where is", "population of", "historical event",
+        "history", "geography", "capital of", "population of",
+        "world war", "ancient", "invented", "discovered",
+        "president", "empire", "world record",
     ],
     "Business": [
-        "business", "marketing", "finance", "financial", "economy", "company",
-        "investment", "startup", "management", "accounting", "profit", "revenue",
+        "business", "marketing", "startup", "company", "investment",
+        "revenue", "sales", "profit", "entrepreneur", "finance",
+        "supply chain", "business plan", "swot analysis",
     ],
     "Health & Lifestyle": [
-        "health", "fitness", "diet", "exercise", "sleep", "gym", "nutrition",
-        "food", "weight loss", "medical", "workout",
+        "health", "symptoms", "disease", "medicine", "doctor",
+        "diet", "nutrition", "workout", "exercise routine", "sleep",
+        "mental health", "weight loss", "meal plan",
     ],
-    "Creative & Entertainment": [
-        "creative writing", "story", "poem", "poetry", "fiction", "joke",
-        "funny", "movie", "film", "music", "song", "game", "gaming", "roleplay",
+    "Creativity & Entertainment": [
+        "story", "poem", "lyrics", "joke", "riddle", "movie",
+        "music", "video game", "screenplay", "fan fiction",
+        r"role[\s-]?play(?:ing)?",  # roleplay, role play, role-playing
     ],
     "Advice & Recommendations": [
-        "recommend", "recommendation", "should i", "help me decide", "advice",
-        "suggestion", "pros and cons", "best option", "which is better",
+        "advice", "suggestions", "pros and cons", "help me decide",
+        "should i", "what would you do",
+        r"recommend(?:ations?|ed)?",  # recommend, recommended, recommendations
+        r"any (?:tips|ideas)",
     ],
     "Translation & Languages": [
-        "translate", "translation", "grammar", "vocabulary", "pronunciation",
-        "english to", "foreign language", "linguistic", "punctuation",
+        "translate", "translation", "how do you say", "vocabulary",
+        "pronunciation", "synonym", "conjugation",
+        r"(?:in|into|to) (?:english|arabic|french|spanish|german|chinese)",  # target language
     ],
 }
 

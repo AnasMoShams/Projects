@@ -5,38 +5,34 @@ from topic_classifier import all_categories
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-# Written from the labeling guide
-# The model compares each conversation with these sentences by meaning
+# Keys must match topic_categories exactly; "Other" is the fallback
 topic_descriptions = {
-    "Programming & Technology": "Programming, writing or debugging code, software, computers, databases and technology questions.",
-    "Education & Science": "Explaining science, mathematics, physics, chemistry, biology and other academic concepts.",
-    "Writing & Content Creation": "Writing, editing, rewriting or summarizing text such as emails, essays, articles and reports.",
-    "General Knowledge": "Factual questions about people, places, history, geography and how the world works.",
-    "Business": "Business, marketing, finance, companies, startups, investment and management.",
-    "Health & Lifestyle": "Health, medical questions, fitness, diet, nutrition, sleep and everyday lifestyle.",
-    "Creative & Entertainment": "Creative stories, poems, jokes, role-play, games, movies and music.",
-    "Advice & Recommendations": "Asking for advice, recommendations, opinions or help deciding between options.",
-    "Translation & Languages": "Translating text between languages, grammar, vocabulary and learning languages.",
-    "Other": "Greetings, small talk, test messages, questions about the assistant itself, or anything that fits none of the other topics.",
+    "Programming & Technology": "Questions related to programming, coding, software, computers and technology.",
+    "Education & Science": "Questions related to studying, mathematics, science, academic subjects and research.",
+    "Writing & Content Creation": "Requests related to writing, editing, proofreading, summarizing and creating content.",
+    "General Knowledge": "Questions related to history, geography, facts, famous people and world events.",
+    "Business": "Questions related to business, marketing, finance, startups, sales and management.",
+    "Health & Lifestyle": "Questions related to health, medicine, nutrition, fitness, sleep and daily habits.",
+    "Creativity & Entertainment": "Requests related to stories, poetry, jokes, games, movies, music and role-play.",
+    "Advice & Recommendations": "Requests for advice, suggestions, recommendations and help with decisions.",
+    "Translation & Languages": "Questions related to translation, vocabulary, pronunciation and language learning.",
+    "Other": "Discussion topics that do not fit into any of the major categories.",
 }
 
 if list(topic_descriptions) != all_categories:
     raise AssertionError("topic_descriptions must equal all_categories")
 
 def load_model():
-    # Imported here so the tests below run without installing the library
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(MODEL_NAME)
 
 
 def assign_topics(scores, labels, margin):
-    # A topic is kept if its score is close to the best one (multi-label)
     topics = []
     for row in scores:
         best = row.max()
         chosen = [label for label, score in zip(labels, row) if score >= best - margin]
 
-        # "Other" next to a real topic would contradict itself
         if len(chosen) > 1 and "Other" in chosen:
             chosen.remove("Other")
         topics.append(chosen)
@@ -68,29 +64,40 @@ def classify_dataset_embedding(data, model, text_column="user_text", margin=0.05
 # ------------------------------------------
 
 if __name__ == "__main__":
+
     labels = ["A", "B", "Other"]
-    scores = np.array([[0.9, 0.1, 0.2],      
-                       [0.50, 0.48, 0.1],    
-                       [0.30, 0.1, 0.29]])   
+    scores = np.array([
+        [0.9, 0.1, 0.2],
+        [0.50, 0.48, 0.1],
+        [0.30, 0.1, 0.29]
+    ])
+
     if assign_topics(scores, labels, 0.05) != [["A"], ["A", "B"], ["A"]]:
-        raise AssertionError("assign_topics returned an unexpected result")
+        raise AssertionError("assign_topics failed")
 
     class FakeModel:
-        
         def encode(self, texts, **kwargs):
             vectors = np.zeros((len(texts), len(topic_descriptions)))
-            names = list(topic_descriptions)
+
             for i, text in enumerate(texts):
-                first = text.split()[0].strip(",.") if text.split() else ""
-                for j, name in enumerate(names):
-                    if first == name.split()[0]:
-                        vectors[i, j] = 1
+                if text.startswith("Programming"):
+                    vectors[i, 0] = 1
+                elif text.startswith("Business"):
+                    vectors[i, 4] = 1
+                elif "programming, coding" in text:
+                    vectors[i, 0] = 1
+                elif "business, marketing" in text:  
+                    vectors[i, 4] = 1
+                else:
+                    vectors[i, -1] = 1
+
             return vectors
 
-    data = pd.DataFrame({"conversation_id": ["1", "2"],
-                         "user_text": ["Programming help", "Business plan"]})
-    result = classify_dataset_embedding(data, FakeModel())
-    if result["topics"].tolist() != [["Programming & Technology"], ["Business"]]:
-        raise AssertionError("Unexpected topics result")
-    print("All tests passed")
+    data = pd.DataFrame({"user_text": ["Programming help", "Business plan"]})
 
+    result = classify_dataset_embedding(data, FakeModel())
+
+    if result["topics"].tolist() != [["Programming & Technology"], ["Business"]]:
+        raise AssertionError("Classification failed")
+
+    print("All tests passed!")
